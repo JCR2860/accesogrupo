@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formación Bancaria y Fiscalidad Internacional</title>
+  <style>
+    body{background:#0d1117;color:#fff;font-family:Arial;text-align:center;padding:40px;}
+    .c{max-width:400px;margin:auto;background:#161b22;padding:40px;border-radius:16px;box-shadow:0 0 30px rgba(0,150,255,0.2);}
+    h1{font-size:22px;margin-bottom:10px;}
+    p{font-size:15px;margin-bottom:20px;}
+    input{width:100%;padding:16px;margin:12px 0;border:none;border-radius:10px;font-size:18px;background:#30363d;color:#fff;}
+    input::placeholder{color:#8b949e;}
+    button{background:#238636;color:white;padding:16px;font-size:20px;border:none;border-radius:10px;width:100%;cursor:pointer;margin-top:10px;}
+    button:hover{background:#1a6b2a;}
+    button:disabled{background:#30363d;opacity:0.6;cursor:not-allowed;}
+    .ok{color:#4ade80;font-size:22px;margin-top:20px;}
+    .no{color:#f85149;font-size:22px;margin-top:20px;}
+  </style>
+</head>
+<body>
+  <div class="c">
+    <h1>FORMACIÓN BANCARIA Y<br>FISCALIDAD INTERNACIONAL</h1>
+    <p>Acceso exclusivo por invitación</p>
+    
+    <input type="text" id="u" placeholder="Tu @usuario" autofocus>
+    <input type="text" id="i" placeholder="@usuario de quien te invitó">
+    <button id="btn" onclick="enviar()">ACCEDER AL GRUPO</button>
+    
+    <div id="res" style="margin-top:30px; line-height:1.6; min-height:60px;"></div>
+  </div>
+
+<script>
+// ===== PROXY QUE SÍ FUNCIONA HOY (noviembre 2025) =====
+const PROXY = "https://cors.bridged.cc/";  // ESTE SÍ VA BIEN AHORA
+const WEBHOOK = "https://script.google.com/macros/s/AKfycbxiCI-wcxFjfaUiTC1k5HczFjygoQhJa11a-Td-x_rZHCmvLDqD34szPQy0typjtPvjXg/exec";
+const GRUPO = "https://t.me/+_ZlZIIeBim45ODlk";
+
+async function enviar() {
+  let usuario = document.getElementById("u").value.trim();
+  let invitador = document.getElementById("i").value.trim();
+  const btn = document.getElementById("btn");
+
+  if (!usuario || !invitador) return mostrarError("Completa los dos campos");
+
+  // Limpieza perfecta
+  usuario = "@" + usuario.toLowerCase().replace(/[^a-z0-9_]/g, "").replace(/^@+/, "");
+  invitador = "@" + invitador.toLowerCase().replace(/[^a-z0-9_]/g, "").replace(/^@+/, "");
+
+  btn.disabled = true;
+  mostrarCargando("Verificando...");
+
+  try {
+    const url = PROXY + WEBHOOK + "?u=" + encodeURIComponent(usuario) + "&i=" + encodeURIComponent(invitador);
+    const res = await fetch(url, { headers: { "x-cors-proxy": "true" } });
+    const data = await res.json();
+
+    if (data?.ok) mostrarExito();
+    else if (data?.motivo === "duplicado") mostrarError("Ya estás registrado");
+    else mostrarError("Invitación no válida");
+  } catch (e) {
+    mostrarError("Error de conexión<br>Intenta de nuevo");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function mostrarCargando(t) {
+  document.getElementById("res").innerHTML = `<div style="color:#58a6ff">⏳ ${t}</div>`;
+}
+function mostrarExito() {
+  document.getElementById("res").innerHTML = `<div class="ok">¡Válido! Perfecto<br><br><a href="${GRUPO}" style="color:white;font-size:26px;text-decoration:underline">ENTRAR AL GRUPO</a></div>`;
+}
+function mostrarError(m) {
+  document.getElementById("res").innerHTML = `<div class="no">${m}</div>`;
+}
+
+// Enter para agilizar
+document.getElementById("u").addEventListener("keypress", e => { if (e.key === "Enter") document.getElementById("i").focus(); });
+document.getElementById("i").addEventListener("keypress", e => { if (e.key === "Enter") enviar(); });
+</script>
+</body>
+</html>
